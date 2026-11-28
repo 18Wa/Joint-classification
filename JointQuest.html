@@ -1,0 +1,110 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>JointQuest: Joint Classification Edugame</title><style>
+*{box-sizing:border-box}body{margin:0;background:#0d2530 radial-gradient(circle at 85% -10%,#1d4f63,transparent 55%);color:#f1e8d4;font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding:10px 14px;position:sticky;top:0;background:#0a1c25;border-bottom:2px solid #e8a33d;z-index:5}
+header b{font:700 20px Georgia,serif}nav{display:flex;gap:6px}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:8px 14px;background:#1b3d4b;color:#f1e8d4}
+nav button.on{background:#e8a33d;color:#1a1204;font-weight:700}
+button:focus-visible,select:focus-visible{outline:3px solid #8fd0e8;outline-offset:2px}
+main{max-width:760px;margin:0 auto;padding:16px 14px 50px}
+.hero{text-align:center;padding:22px 0 10px}h1{font:700 clamp(34px,9vw,52px)/1.05 Georgia,serif;margin:0}
+.sub{color:#bcd3da;margin:8px 0}.big{font-size:64px}
+.card{background:#14343f;border-radius:14px;padding:16px;margin:12px 0;border-left:6px solid #6aa3e8}
+.card h2{margin:0 0 6px;font:700 20px Georgia,serif}.card ul{padding-left:20px;margin:6px 0}
+.cta{display:flex;gap:10px;flex-wrap:wrap}.pri{background:#e8a33d;color:#1a1204;font-weight:700;padding:12px 20px;margin-top:10px}
+.fib{border-color:#e8a33d}.car{border-color:#5fb3a1}.syn{border-color:#6aa3e8}
+.bar{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;font-size:14px;color:#bcd3da}
+.pg{height:10px;background:#1b3d4b;border-radius:6px;overflow:hidden;margin:6px 0 10px;flex:1}.pg i{display:block;height:100%;background:#e8a33d;transition:width .4s}
+.qt{font:600 19px/1.4 Georgia,serif;margin:0 0 12px}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:12px 14px;background:#1f4857}.opt:disabled{cursor:default}
+.y{background:#2e7d4f!important}.n{background:#a23b3b!important}
+.tf{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:8px 0;padding:8px;border-radius:10px;background:#1b3d4b}.row span{flex:1 1 40%}.row small{flex:1 1 100%}
+select{font:inherit;padding:8px;border-radius:8px;flex:1 1 45%;background:#f1e8d4;color:#12262e}
+.fb{margin:12px 0 0;padding:12px;border-radius:10px}.fb.y{background:#1f5a3a}.fb.n{background:#6e2c2c}
+.ic{float:right;padding:6px 10px;margin-left:8px}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px;border-bottom:1px solid #2b5666;text-align:left}
+.lr{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:14px}.lr span{flex:0 0 38%}.rv{border-bottom:1px solid #2b5666;padding-bottom:8px}
+svg{width:100%;max-width:340px;display:block;margin:0 auto}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><b>🦴 JointQuest</b><nav><button data-v="home" class="on" onclick="go(this.dataset.v)">Home</button><button data-v="learn" onclick="go(this.dataset.v)">Learn</button><button data-v="play" onclick="go(this.dataset.v)">Play</button></nav><button onclick="snd=!snd;this.textContent=snd?'🔊 Sound on':'🔇 Sound off'">🔊 Sound on</button></header>
+<main id="app"></main>
+<script>
+const Q=[
+{t:"m",q:"Joints are classified structurally according to…",o:["the tissue binding the bones and presence of a joint cavity","the degree of movement allowed","the number of bones involved","the age of the person"],e:"Structural = connecting tissue + cavity. Functional = movement."},
+{t:"m",q:"Which functional class describes an immovable joint?",o:["Synarthrosis","Amphiarthrosis","Diarthrosis","Synostosis"],e:"Synarthroses are immovable, e.g. skull sutures."},
+{t:"m",q:"A freely movable joint is called a…",o:["Diarthrosis","Synarthrosis","Amphiarthrosis","Gomphosis"],e:"Diarthroses are freely movable. All synovial joints are diarthroses."},
+{t:"m",q:"Which is NOT a structural class of joint?",o:["Muscular","Fibrous","Cartilaginous","Synovial"],e:"The three structural classes are fibrous, cartilaginous and synovial."},
+{t:"m",q:"Skull sutures are joined by…",o:["short dense fibrous connective tissue","hyaline cartilage","synovial fluid","fibrocartilage"],e:"Sutures are fibrous joints (synarthroses) and may fuse with age."},
+{t:"m",q:"A gomphosis is the joint between…",o:["a tooth and its alveolar socket","two skull bones","two vertebrae","the pubic bones"],e:"The periodontal ligament holds the tooth in its socket."},
+{t:"m",q:"Which feature is found ONLY in synovial joints?",o:["A fluid-filled joint cavity","Collagen fibres","Ligaments","Bone ends"],e:"Fibrous and cartilaginous joints have no joint cavity."},
+{t:"m",q:"The cartilage covering bone ends in synovial joints is…",o:["hyaline cartilage","elastic cartilage","fibrocartilage","dense fibrous tissue"],e:"Smooth articular (hyaline) cartilage reduces friction."},
+{t:"m",q:"Bones united by hyaline cartilage, such as the epiphyseal plate, form a…",o:["synchondrosis","symphysis","syndesmosis","suture"],e:"Synchondroses use hyaline cartilage and are cartilaginous joints."},
+{t:"f",q:"All fibrous joints are immovable.",a:0,e:"False. Syndesmoses (e.g. distal tibiofibular) allow slight movement (amphiarthrosis)."},
+{t:"f",q:"All synovial joints are diarthroses.",a:1,e:"True. The joint cavity allows free movement."},
+{t:"f",q:"Synchondroses are joined by hyaline cartilage.",a:1,e:"True. Example: epiphyseal (growth) plate."},
+{t:"x",q:"Match the functional class to its movement.",p:[["Synarthrosis","Immovable"],["Amphiarthrosis","Slightly movable"],["Diarthrosis","Freely movable"]],e:"Syn = together (immovable), amphi = both sides (slight), dia = through (free)."},
+{t:"x",q:"Match the fibrous joint to its example.",p:[["Suture","Skull"],["Gomphosis","Tooth in socket"],["Syndesmosis","Distal tibiofibular"]],e:"Fibrous joints: sutures, gomphoses and syndesmoses."},
+{t:"m",q:"The distal tibiofibular joint is held by an interosseous ligament. It is a…",o:["syndesmosis","suture","gomphosis","synchondrosis"],e:"Syndesmosis: bones joined by a ligament or membrane; slightly movable."},
+{t:"m",q:"The pubic symphysis and intervertebral discs are joined by…",o:["fibrocartilage","hyaline cartilage","dense fibrous tissue","synovial membrane"],e:"Symphyses have a fibrocartilage pad and are amphiarthroses."},
+{t:"m",q:"The main role of synovial fluid is to…",o:["lubricate and nourish articular cartilage","make red blood cells","attach muscle to bone","store calcium"],e:"It reduces friction and feeds avascular cartilage."},
+{t:"m",q:"Which layer of the joint capsule secretes synovial fluid?",o:["Synovial membrane","Fibrous layer","Articular cartilage","Periosteum"],e:"The inner synovial membrane secretes the fluid. The outer fibrous layer gives strength."},
+{t:"m",q:"The shoulder and hip are…",o:["ball-and-socket joints","hinge joints","pivot joints","saddle joints"],e:"Ball-and-socket joints are multiaxial with the widest range of movement."},
+{t:"m",q:"The elbow (humeroulnar) joint allows only flexion and extension. It is a…",o:["hinge joint","pivot joint","plane joint","condyloid joint"],e:"Hinge joints move in one plane (uniaxial)."},
+{t:"m",q:"Rotating the atlas on the axis (shaking your head \"no\") occurs at a…",o:["pivot joint","hinge joint","saddle joint","plane joint"],e:"Pivot joints rotate around one axis."},
+{t:"m",q:"The first carpometacarpal joint (thumb base) is a…",o:["saddle joint","condyloid joint","plane joint","pivot joint"],e:"Saddle joints allow opposition of the thumb."},
+{t:"m",q:"The radiocarpal (wrist) joint is a…",o:["condyloid (ellipsoid) joint","hinge joint","ball-and-socket joint","pivot joint"],e:"Condyloid joints are biaxial: flexion/extension and abduction/adduction."},
+{t:"m",q:"Short gliding movements between carpal bones occur at…",o:["plane joints","hinge joints","pivot joints","saddle joints"],e:"Plane joints have flat surfaces that slide over each other."},
+{t:"m",q:"Which joint contains menisci (fibrocartilage pads)?",o:["Knee","Shoulder","Elbow","Hip"],e:"Menisci cushion and stabilise the knee."},
+{t:"m",q:"Fluid-filled sacs that reduce friction between tendon and bone are…",o:["bursae","menisci","ligaments","discs"],e:"Bursae cushion where tendons or muscles rub on bone."},
+{t:"f",q:"Symphyses contain fibrocartilage.",a:1,e:"True. Examples: pubic symphysis and intervertebral discs."},
+{t:"f",q:"The synovial membrane covers the surface of the articular cartilage.",a:0,e:"False. It lines the capsule but does not cover the articular cartilage."},
+{t:"f",q:"Hinge joints allow movement in many planes.",a:0,e:"False. Hinge joints move in one plane only."},
+{t:"f",q:"Articular cartilage has a rich blood supply.",a:0,e:"False. It is avascular and is nourished by synovial fluid."},
+{t:"f",q:"Ligaments connect muscle to bone.",a:0,e:"False. Ligaments connect bone to bone. Tendons connect muscle to bone."},
+{t:"f",q:"A pivot joint allows rotation around a single axis.",a:1,e:"True. Example: atlantoaxial joint."},
+{t:"x",q:"Match the synovial joint type to an example.",p:[["Ball-and-socket","Hip"],["Hinge","Interphalangeal"],["Pivot","Atlantoaxial"]],e:"Joint shape decides the movement allowed."},
+{t:"x",q:"Match the structure to its function.",p:[["Bursa","Reduces friction at tendons"],["Ligament","Connects bone to bone"],["Meniscus","Cushions the knee"]],e:"Bursae cushion, ligaments stabilise, menisci absorb shock in the knee."},
+{t:"m",q:"Compare a hinge joint with a ball-and-socket joint. Which statement is correct?",o:["Ball-and-socket joints allow movement in more planes","Hinge joints allow rotation in all planes","Both are uniaxial","Both are immovable"],e:"Ball-and-socket is multiaxial. Hinge is uniaxial."},
+{t:"m",q:"A child's growth plate eventually ossifies. What does the joint become?",o:["A synostosis","A syndesmosis","A symphysis","A gomphosis"],e:"Hyaline cartilage is replaced by bone, fusing the bones into a synostosis."},
+{t:"m",q:"A patient with arthritis at the thumb base cannot oppose the thumb. Which joint type is affected and why does it matter?",o:["Saddle: biaxial movement allows opposition","Hinge: one plane only","Pivot: rotation only","Plane: gliding only"],e:"The first carpometacarpal joint is a saddle joint, so damage limits grasping."},
+{t:"m",q:"Why are skull bones joined by synarthroses?",o:["Rigid joints protect the brain","The skull needs wide movement","Joints need synovial fluid","Muscles attach through joints"],e:"Strength and protection matter more than mobility here."},
+{t:"x",q:"Match the tissue to the joint it forms.",p:[["Fibrocartilage","Intervertebral disc"],["Hyaline cartilage","Growth plate"],["Dense fibrous tissue","Skull suture"]],e:"The tissue type decides the joint class."},
+{t:"x",q:"Match the joint to its synovial type.",p:[["Wrist","Condyloid"],["Base of thumb","Saddle"],["Between carpals","Plane"]],e:"Wrist = condyloid, thumb base = saddle, carpals = plane."}];
+const LV=[["Level 1: Remember",0,14],["Level 2: Understand & Apply",14,34],["Level 3: Analyse & Evaluate",34,40]];
+const $=s=>document.querySelector(s),app=$("#app");let st,cur,snd=true;
+const sh=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+const lv=i=>i<14?0:i<34?1:2;
+function beep(ok){if(!snd)return;try{const c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=ok?660:220;o.type=ok?"sine":"square";g.gain.value=.08;o.start();o.stop(c.currentTime+(ok?.18:.3))}catch(e){}}
+function say(t){if(!window.speechSynthesis)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";speechSynthesis.speak(u)}
+function go(v){if(window.speechSynthesis)speechSynthesis.cancel();document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v==v));if(v=="home")home();else if(v=="learn")learn();else(st&&st.i<40)?play():start();scrollTo(0,0)}
+function home(){app.innerHTML=`<section class="hero"><h1>JointQuest</h1><p class="sub">Classify the joints of the human body in 40 questions.</p></section>
+<div class="card"><h2>Subject</h2><p>Classification of joints: fibrous, cartilaginous and synovial (structural), and synarthrosis, amphiarthrosis and diarthrosis (functional).</p></div>
+<div class="card fib"><h2>Learning objectives</h2><ul><li>Name the three structural classes and give an example of each.</li><li>Link each structural class to its functional class.</li><li>Identify the six synovial joint types and their movements.</li><li>Apply this knowledge to clinical scenarios.</li></ul></div>
+<div class="card car"><h2>Goal</h2><p>Answer at least 32 of 40 questions correctly (80%) to become a Joint Master. 24 or more makes you a Bone Scholar.</p></div>
+<div class="card syn"><h2>Rules</h2><ul><li>40 questions in 3 levels: Remember, Understand &amp; Apply, Analyse &amp; Evaluate.</li><li>Formats: multiple choice (25), true/false (9) and matching (6).</li><li>Each correct answer earns 10 points. A streak of 3 or more adds 5 bonus points.</li><li>Every answer shows feedback and an explanation. Matching needs all pairs correct.</li><li>No timer and no lives. Tap 🔊 on a question to hear it read aloud.</li></ul></div>
+<div class="cta"><button class="pri" onclick="go('learn')">Study first</button><button class="pri" onclick="go('play')">Start game</button></div>`}
+function learn(){app.innerHTML=`<h1 style="font-size:34px">Study guide</h1><p class="sub">Read, look at the diagram, or listen. Then play.</p>
+<button onclick="say('Joints are classified structurally as fibrous, cartilaginous or synovial. Fibrous joints are joined by dense connective tissue and include sutures, gomphoses and syndesmoses. Cartilaginous joints are joined by cartilage and include synchondroses and symphyses. Synovial joints have a fluid filled cavity and are freely movable. The six synovial types are plane, hinge, pivot, condyloid, saddle and ball and socket.')">🔊 Listen to the summary</button>
+<div class="card fib"><h2>🟠 Fibrous: no cavity, dense connective tissue</h2><ul><li><b>Suture</b>: skull. Synarthrosis.</li><li><b>Gomphosis</b>: tooth in socket, held by periodontal ligament.</li><li><b>Syndesmosis</b>: ligament or membrane, e.g. distal tibiofibular. Slightly movable.</li></ul></div>
+<div class="card car"><h2>🟢 Cartilaginous: no cavity, cartilage</h2><ul><li><b>Synchondrosis</b>: hyaline cartilage, e.g. growth plate.</li><li><b>Symphysis</b>: fibrocartilage, e.g. pubic symphysis, intervertebral discs. Amphiarthrosis.</li></ul></div>
+<div class="card syn"><h2>🔵 Synovial: joint cavity, freely movable (diarthrosis)</h2>
+<svg viewBox="0 0 330 190" role="img" aria-label="Diagram of a synovial joint"><rect x="20" y="8" width="130" height="52" rx="10" fill="#e9dfc6"/><rect x="20" y="60" width="130" height="9" fill="#8fd0e8"/><rect x="20" y="121" width="130" height="9" fill="#8fd0e8"/><rect x="20" y="130" width="130" height="52" rx="10" fill="#e9dfc6"/><rect x="20" y="69" width="130" height="52" fill="#2c6f8a" opacity=".6"/><path d="M12 45V145M158 45V145" stroke="#e8a33d" stroke-width="7" fill="none"/><g fill="#f1e8d4" font-size="13"><text x="170" y="34">Bone</text><text x="170" y="68">Articular cartilage</text><text x="170" y="98">Joint cavity with</text><text x="170" y="114">synovial fluid</text><text x="170" y="150">Joint capsule</text></g></svg>
+<p>Parts: articular cartilage, capsule, synovial membrane, ligaments, bursae and menisci (knee).</p>
+<table><tr><th>Type</th><th>Example</th><th>Movement</th></tr><tr><td>Plane</td><td>Intercarpal</td><td>Gliding</td></tr><tr><td>Hinge</td><td>Elbow, interphalangeal</td><td>Flexion/extension</td></tr><tr><td>Pivot</td><td>Atlantoaxial</td><td>Rotation</td></tr><tr><td>Condyloid</td><td>Wrist (radiocarpal)</td><td>Biaxial</td></tr><tr><td>Saddle</td><td>Thumb carpometacarpal</td><td>Opposition</td></tr><tr><td>Ball-and-socket</td><td>Shoulder, hip</td><td>All planes</td></tr></table></div>
+<div class="card"><h2>Functional classes</h2><p><b>Syn</b>arthrosis = immovable. <b>Amphi</b>arthrosis = slightly movable. <b>Dia</b>rthrosis = freely movable.</p></div>
+<div class="cta"><button class="pri" onclick="go('play')">Start game</button></div>`}
+function start(){st={i:0,sc:0,sk:0,ok:0,L:[0,0,0],T:[14,20,6],w:[],a:0};document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v=="play"));play()}
+function play(){if(st.i>=40)return end();const q=Q[st.i],l=lv(st.i);st.a=0;let b="";
+if(q.t=="m"){cur={o:sh(q.o.map((t,j)=>[t,!j]))};b=cur.o.map((o,k)=>`<button class="opt" data-k="${k}" onclick="pick(${k})">${"ABCD"[k]}. ${o[0]}</button>`).join("")}
+else if(q.t=="f")b=`<div class="tf"><button class="opt" data-k="1" onclick="pick(1)">✔ True</button><button class="opt" data-k="0" onclick="pick(0)">✘ False</button></div>`;
+else{const r=sh(q.p.map(x=>x[1]));b=q.p.map(x=>`<div class="row"><span>${x[0]}</span><select aria-label="${x[0]}"><option value="">Choose…</option>${r.map(y=>`<option>${y}</option>`).join("")}</select></div>`).join("")+`<button class="pri" id="chk" onclick="chk()">Check answers</button>`}
+app.innerHTML=`<div class="bar"><span>${LV[l][0]}</span><span>Question ${st.i+1} of 40</span><span>Score ${st.sc}</span><span>Streak ${st.sk} 🔥</span></div><div class="pg"><i style="width:${st.i/40*100}%"></i></div><div class="card" id="qc"><button class="ic" aria-label="Read question aloud" onclick="say(Q[st.i].q+(Q[st.i].t=='m'?' '+cur.o.map((o,i)=>'Option '+'ABCD'[i]+': '+o[0]).join('. '):''))">🔊</button><p class="qt">${q.q}</p>${b}</div>`;scrollTo(0,0)}
+function fin(ok,q){if(st.a)return;st.a=1;beep(ok);if(ok){st.ok++;st.L[lv(st.i)]++;st.sk++;st.sc+=10+(st.sk>=3?5:0)}else{st.sk=0;st.w.push(q)}
+$("#qc").insertAdjacentHTML("beforeend",`<div class="fb ${ok?"y":"n"}"><b>${ok?"Correct!":"Not quite."}</b> ${q.e}</div><button class="pri" onclick="st.i++;play()">${st.i<39?"Next question":"See results"}</button>`)}
+function pick(k){if(st.a)return;const q=Q[st.i],c=b=>q.t=="m"?cur.o[b.dataset.k][1]:+b.dataset.k==q.a;document.querySelectorAll(".opt").forEach(b=>{b.disabled=1;if(c(b))b.classList.add("y");else if(+b.dataset.k==k)b.classList.add("n")});fin(c({dataset:{k}}),q)}
+function chk(){if(st.a)return;const q=Q[st.i];let ok=1;document.querySelectorAll(".row").forEach((r,j)=>{const s=r.querySelector("select");s.disabled=1;const g=s.value==q.p[j][1];r.classList.add(g?"y":"n");if(!g){ok=0;r.insertAdjacentHTML("beforeend",`<small>Answer: ${q.p[j][1]}</small>`)}});$("#chk").remove();fin(ok,q)}
+function end(){const p=st.ok,r=p>=32?["🏆","Joint Master"]:p>=24?["🥈","Bone Scholar"]:["🦴","Rookie Mover"];
+app.innerHTML=`<section class="hero"><div class="big">${r[0]}</div><h1>${r[1]}</h1><p class="sub">${p} of 40 correct. Score: ${st.sc}</p></section><div class="card"><h2>Performance by level</h2>${LV.map((l,i)=>`<div class="lr"><span>${l[0]}</span><div class="pg"><i style="width:${st.L[i]/st.T[i]*100}%"></i></div><b>${st.L[i]}/${st.T[i]}</b></div>`).join("")}</div><div class="card car"><h2>Review what you missed</h2>${st.w.length?st.w.map(q=>`<p class="rv"><b>${q.q}</b><br>${q.e}</p>`).join(""):"<p>Perfect run. Nothing to review.</p>"}</div><div class="cta"><button class="pri" onclick="go('learn')">Revise notes</button><button class="pri" onclick="start()">Play again</button></div>`;scrollTo(0,0)}
+home();
+</script></body></html>
